@@ -1,4 +1,5 @@
 ![logo](assets/reasoners_icon.png#pic_center)
+[繁體中文互動實驗室 · 七階段教學與驗證](LEARN.zh-TW.md#lab)
 
 
 <p align="center">
