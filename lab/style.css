@@ -1,0 +1,108 @@
+/* Sanzo Wada, digital combination 343. See DESIGN.md. */
+:root {
+  --blue: #064f6e;
+  --rust: #ae5224;
+  --buff: #ebd3a2;
+  --olive: #635a3a;
+  --paper: #fffcf5;
+  --wash: #f7efdf;
+  --ink: #152e38;
+  --line: #dcd5c5;
+  --serif: Georgia, "Noto Serif CJK TC", "Songti TC", serif;
+  --mono: ui-monospace, Consolas, monospace;
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.65 system-ui,sans-serif}
+button,select,input {font:inherit; cursor:pointer; color:inherit; accent-color:var(--blue)}
+button,select {border:1px solid var(--line); border-radius:4px; padding:9px 14px; background:var(--paper); font-size:14px; font-weight:550}
+button:enabled:hover,select:hover {color:var(--blue); border-color:var(--blue); background:var(--wash)}
+button:disabled {cursor:default; color:var(--olive)}
+:focus-visible {outline:3px solid var(--rust); outline-offset:3px}
+svg {width:20px;height:20px;vertical-align:-5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+aside {position:fixed; inset:0 auto 0 0; width:248px; padding:28px 20px; background:var(--wash); border-right:1px solid var(--line); display:flex; flex-direction:column; overflow:auto}
+.logo {white-space:nowrap;font:bold 19px var(--serif); display:flex; gap:10px; align-items:center; color:var(--blue); padding-left:8px}
+.logo svg {width:32px;height:32px;color:var(--rust)}
+nav {margin:26px 0}
+nav label,.tag {display:block;letter-spacing:1.5px;font-size:13px;color:var(--olive);font-weight:650;margin:20px 12px 10px}
+nav button {display:flex;align-items:center;gap:12px;width:100%;border:none;padding:13px 12px;margin:3px 0;background:none;font-size:15px}
+nav i {font:14px var(--mono);color:var(--olive)}
+nav button.active,nav button.active:hover {color:var(--paper);background:var(--blue)}
+nav .active i {color:var(--buff)}
+.progress {margin:auto 10px 0}
+.rail {height:5px;background:var(--line);margin-top:10px}
+.fill {height:100%;background:var(--blue)}
+main {margin-left:248px}
+header,footer,.flex {display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header {height:64px;padding:0 5%;border-bottom:1px solid var(--line);font-size:14px}
+.plain {border:0;background:none;padding:6px;color:var(--blue)}
+.wrap {width:90%;max-width:1090px;margin:32px auto}
+.tag {margin:0;color:var(--rust);font:600 14px var(--mono)}
+h1 {font:700 34px/1.4 var(--serif);margin:8px 0}
+h1 span {font:italic 21px var(--serif);color:var(--olive);margin-left:16px}
+p {margin:0 0 24px}
+small,.muted,.badge {font-size:13px;color:var(--olive)}
+b {color:var(--blue)}
+h2 {font-size:17px;margin:0}
+h2 svg {margin-right:9px;color:var(--blue)}
+.grid {display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:32px}
+.grid>div {min-width:0}
+article {border-top:1px solid var(--line);padding:20px 0}
+article:first-child {border-top:2px solid var(--blue)}
+.grid>div+div article {padding:20px;background:var(--wash)}
+.grid>div+div .note {background:none;border-top:1px solid var(--buff)}
+.note svg {color:var(--rust)}
+.note p {margin:10px 0 0;font-size:14px;line-height:1.9}
+.tokens,.flow {display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:18px 0 4px}
+.tokens span,code,.node {font:16px/1.5 var(--mono);background:var(--wash);border-radius:3px;padding:7px 11px;overflow-wrap:anywhere}
+.tokens .added,.node,.value {background:var(--buff);color:var(--ink)}
+.tokens .blank {border:1px dashed var(--rust);color:var(--rust);background:none;padding:6px 16px}
+select {padding:7px 10px;font-size:14px;max-width:100%;border-color:var(--olive)}
+.rows {margin:12px 0}
+.row {display:grid;width:100%;grid-template-columns:22px minmax(76px,1fr) 2fr 70px;gap:10px;align-items:center;border:0;background:none;padding:11px 3px;text-align:left;font:15px var(--mono);overflow-wrap:anywhere}
+.row strong {text-align:right;font-size:14px}
+.row .rail {margin:0;height:14px;background:var(--wash)}
+.row:first-child .fill {background:var(--rust)}
+.row:first-child {color:var(--rust);font-weight:bold}
+.rule {border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+.primary,.primary:enabled:hover {background:var(--blue);border-color:var(--blue);color:var(--paper)}
+.primary:enabled:hover {background:var(--ink)}
+.primary:disabled {background:var(--line);border-color:var(--line);color:var(--ink)}
+.wide {width:100%;margin-top:14px}
+.value {padding:2px 9px;font:15px var(--mono)}
+input {width:100%;margin:12px 0 0}
+label.flex {margin-top:22px;font-weight:550;font-size:14px}
+footer {margin:16px 0;border-top:1px solid var(--line);padding-top:16px}
+dialog {max-width:min(460px,95vw);border:1px solid var(--line);padding:24px;background:var(--paper);color:var(--ink)}
+dialog::backdrop {background:#152e3866}
+.branch {border-left:3px solid var(--blue);padding:10px 14px;margin:12px 0;background:var(--wash);overflow-wrap:anywhere}
+.branch.cut {border-left:3px dashed var(--olive);background:none}
+.cut b {color:var(--olive)}
+.branch small {display:block}
+.node {font-family:inherit}
+.action {display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tree {display:block;width:100%;height:auto;max-width:540px;margin:15px auto;stroke:none;fill:var(--ink);text-anchor:middle;font:600 17px system-ui}
+@media(max-width:1150px) {
+  aside {width:208px;padding:22px 10px}
+  main {margin-left:208px}
+  .logo {font-size:16px}
+  .grid {grid-template-columns:minmax(0,1fr) 260px;gap:20px}
+}
+@media(max-width:960px) {
+  aside {position:static;width:auto;padding:12px;display:block;border:0}
+  .progress,nav label,header .muted {display:none}
+  nav {display:flex;overflow:auto;margin:10px 0 0;gap:4px;padding:5px}
+  nav button {white-space:nowrap;width:auto;font-size:14px;padding:10px;gap:6px}
+  main {margin:0}
+  header {height:44px}
+  .wrap {margin:20px auto;width:92%}
+  .grid {grid-template-columns:1fr;gap:4px}
+  h1 {font-size:26px}
+  h1 span {font-size:17px;display:block;margin:0 0 8px}
+  .row {gap:4px;grid-template-columns:18px minmax(68px,1fr) 1.3fr 58px;font-size:13px;min-height:44px}
+  .row strong {font-size:13px}
+  .tokens {gap:4px}
+  .tokens span {font-size:13px;padding:5px 5px}
+  .tokens .blank {padding:4px 9px}
+  .badge {font-size:12px}
+  article {padding:16px 0}
+}

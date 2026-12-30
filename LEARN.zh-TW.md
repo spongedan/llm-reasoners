@@ -25,6 +25,7 @@
 
 <a id="lab"></a>
 ## 七階段互動實驗室
+[介面設計與昭和配色](DESIGN.md)｜修改介面時，請一併核對文字對比與手機排版。
 
 在專案根目錄執行 `python lab/build.py`，用瀏覽器開啟 `dist/Reasoning-Lab.html`。
 只需要 Python 3.10+ 建置，生成的單檔可離線使用。若瀏覽器禁止本機檔案，

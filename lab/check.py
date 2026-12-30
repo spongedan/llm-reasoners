@@ -3,6 +3,24 @@ from shutil import which
 from playwright.sync_api import sync_playwright
 from build import out
 
+def luminance(hex_color):
+    channels = [x / 255 for x in bytes.fromhex(hex_color.lstrip('#'))]
+    linear = [x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in channels]
+    return sum(a * b for a, b in zip(linear, (.2126, .7152, .0722)))
+
+
+def check_contrast(page):
+    colors = page.evaluate("""() => Object.fromEntries(
+      ['paper','wash','blue','ink','olive','rust','buff'].map(name =>
+        [name, getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim()]))""")
+    for bg in ('paper', 'wash', 'buff'):
+        for fg in ('ink', 'blue', 'olive', 'rust'):
+            if (fg, bg) == ('rust', 'buff'):
+                continue  # Not a text pair in the design.
+            ratio = (luminance(colors[bg]) + .05) / (luminance(colors[fg]) + .05)
+            assert ratio >= 4.5, (fg, bg, ratio)
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which('chromium'))
     for width in [1440, 390]:
@@ -11,6 +29,7 @@ with sync_playwright() as playwright:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_default_timeout(2000)
         page.set_content(out.read_text())
+        check_contrast(page)
         page.screenshot(path=f'/tmp/lab{width}.png')
         assert not errors, errors
         def click(selector):

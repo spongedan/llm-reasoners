@@ -1,5 +1,6 @@
 # Working on llm-reasoners
 
+For interaction, layout and color decisions, read [DESIGN.md](DESIGN.md).
 Start at README.md and follow the learning lab link for scope and acceptance.
 Keep the upstream library, CLI and existing experiments usable independently.
 Changes to the offline UI belong under lab/. Edit source and regenerate the

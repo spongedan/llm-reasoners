@@ -54,12 +54,12 @@ function adjust(input,key){
 }
 function render(){
  const [cn,en,intro]=lessons[stage]
- $('nav').innerHTML=lessons.map(([a,b],i)=>(i===0?'<label>基礎解碼</label>':i===3?'<label>進階推理</label>':'')+
- button(icon(i)+'<span>'+a+'<small>'+b+'</small></span><i>'+(done.has(i)?'✓':'0'+(i+1))+'</i>','start('+i+')',stage===i?'active':'')).join('')
+ $('nav').innerHTML=lessons.map(([a],i)=>(i===0?'<label>基礎解碼</label>':i===3?'<label>進階推理</label>':'')+
+ button('<i>'+(done.has(i)?'✓':'0'+(i+1))+'</i><span>'+a+'</span>','start('+i+')',stage===i?'active':'')).join('')
  $('.progress').innerHTML='<div class="flex"><small>體驗進度</small><b>'+done.size+' / 7</b></div>'+bar(done.size/7*100)
  $('#crumb').innerHTML='<span class="muted">LLM 推理實驗室　 /　 </span>'+(stage<3?'基礎解碼':'進階推理')
  const [body,control,hint]=stage<3?decode():reason()
- $('#page').innerHTML=`<div class="flex"><div class="tag">STAGE 0${stage+1} / 07</div><span class="badge">${stage<3?'SmolLM2-135M · 離線預測':'規則模擬 · 教學用'}</span></div>
+ $('#page').innerHTML=`<div class="flex"><div class="tag">實驗 0${stage+1} / 07</div><span class="badge">${stage<3?'SmolLM2-135M · 離線預測':'規則模擬 · 教學用'}</span></div>
  <h1>${cn}<span>${en}</span></h1><p>${intro}</p>
  <div class="grid"><div>${body}</div><div>${panel('實驗控制',control,8,button('↺ 重設','start(stage)','plain'))}
  <article class="note"><h2>${icon(9)}觀察重點</h2><p>${hint}</p></article></div></div>
@@ -78,12 +78,12 @@ function decode(){
  const select='<select aria-label="範例提示" onchange="promptId=+this.value;start(stage)">'+samples.map(([ts],i)=>`<option value="${i}" ${i===promptId?'selected':''}>${esc(ts.join(''))}</option>`).join('')+'</select>'
  const chips=tokens.map(t=>'<span>'+visible(t)+'</span>').join('')+info(key).map(x=>'<span class="added">'+visible(x[0])+'</span>').join('')
  const candidates=tree[key]
- let body=panel(stage===2?'領先序列':'輸入序列','<div class="tokens">'+chips+(candidates?'<span class="blank">?</span>':'')+'</div>',7,select)
+ let body=panel(stage===2?'領先序列':'輸入文字','<div class="tokens">'+chips+(candidates?'<span class="blank">?</span>':'')+'</div>',7,select)
  let control=range('溫度 Temperature','temp',s.temp,2,20,10)+'<div class="flex"><small>集中</small><small>分散</small></div>'
  let hint=['把溫度從 1.0 降到 0.5，第一名的機率如何變化？溫度會改變機率差距，卻不會改變排名。','調整溫度再重試。貪婪搜尋只看排名，即使機率變化，選到的詞仍相同。局部最佳未必是整句最佳。','比較寬度 1 和 3。每輪對每條路徑展開前 3 名，依累計對數機率保留全體前 K 條。分數越接近 0 越好。'][stage]
  if(stage===2){
   control+=range('保留路徑數 K','width',s.width,1,3)
-  body+=panel('搜尋路徑 · 第 '+s.depth+' 步',previous.length?previous.map((k,i)=>`<div class="branch" style="opacity:${i<s.width?1:.58}"><div class="flex"><b>${i<s.width?'保留':'剪枝'}　${info(k).map(x=>visible(x[0])).join(' → ')}</b><code>${score(k).toFixed(3)}</code></div></div>`).join(''):'<p class="rule">按「展開一層」比較第一批候選路徑。</p>',2)
+  body+=panel('搜尋路徑 · 第 '+s.depth+' 步',previous.length?previous.map((k,i)=>`<div class="branch${i<s.width?"":" cut"}"><div class="flex"><b>${i<s.width?'保留':'剪枝'}　${info(k).map(x=>visible(x[0])).join(' → ')}</b><code>${score(k).toFixed(3)}</code></div></div>`).join(''):'<p class="rule">按「展開一層」比較第一批候選路徑。</p>',2)
  }else if(candidates){
   let total=0
   const rows=candidates.map(([t,end,logs],i)=>{
@@ -96,7 +96,7 @@ function decode(){
  const depth=stage===2?s.depth:key.length
  control+='<div class="flex rule">生成步數 <b>'+depth+' / 5</b></div>'
  if(stage===1)control+='<small>累計對數機率　'+score(key).toFixed(3)+'</small>'
- control+=button(['加入第一名','選取最高機率','展開一層'][stage]+'　→',stage===2?'state.depth++;changed()':'pick(0)','primary wide',stage===2?!beam.some(k=>tree[k]):!candidates)
+ control+=button(['加入最可能的 Token','選取最高機率','展開一層'][stage]+'　→',stage===2?'state.depth++;changed()':'pick(0)','primary wide',stage===2?!beam.some(k=>tree[k]):!candidates)
  control+=button('↶　退回一步',stage===2?'state.depth--;render()':'state.key=state.key.slice(0,-1);render()','wide',!depth)
  return [body,control,hint]
 }
@@ -152,11 +152,11 @@ function thought(){
  return [body+panel('逐步驗算 · '+s.depth+' / 3',content,3),range('盒數','qty',q,2,9)+button('提示下一步','state.message=\'總數用乘法，送出用減法，平分用除法。\';render()','wide',s.depth===3),'這是手寫的解題示範。每個中間答案都會成為下一步的輸入。想想如果先平分再扣掉 3 顆，結果會差多少？']
 }
 function branches(x,labels){
- const card=(pos,value)=>`<rect x="${pos-63}" y="76" width="126" height="39" rx="10" fill="#e2f6ef"/><text x="${pos}" y="101">${value}</text>`
+ const card=(pos,value)=>`<rect x="${pos-63}" y="76" width="126" height="39" rx="4" fill="var(--buff)"/><text x="${pos}" y="101">${value}</text>`
  return `<svg class="tree" role="img" aria-label="從 ${x} 展開的三個候選" viewBox="0 0 480 125">
- <path stroke="#83bfb6" d="M240 39V57H80V76M240 57H400V76M240 57V76"/>
- <rect x="203" y="4" width="74" height="36" rx="10" fill="#007e70"/>
- <text x="240" y="28" style="fill:white">${x}</text>
+ <path stroke="var(--olive)" d="M240 39V57H80V76M240 57H400V76M240 57V76"/>
+ <rect x="203" y="4" width="74" height="36" rx="4" fill="var(--blue)"/>
+ <text x="240" y="28" style="fill:var(--paper)">${x}</text>
  ${labels.map((v,i)=>card(80+160*i,v)).join('')}</svg>`
 }
 function reason(){
